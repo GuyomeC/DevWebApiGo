@@ -39,15 +39,18 @@ func GetUserById(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Invalid token", http.StatusUnauthorized)
 		return
 	}
-	userUsername, err := db.GetUsersByUsername(username)
+	currentUser, err := db.GetUsersByUsername(username)
 	if err != nil {
-		fmt.Println(err.Error())
 		http.Error(w, "Server could not get user", http.StatusInternalServerError)
+		return
+	}
+	if currentUser == nil {
+		http.Error(w, "User no longer exists", http.StatusUnauthorized)
+		return
 	}
 	//verifier s'il a plus de 15 en grade
-	if userUsername.Grade < 15 {
-		fmt.Println(err.Error())
-		http.Error(w, "User is unauthorized !", http.StatusUnauthorized)
+	if currentUser.Grade < 15 {
+		http.Error(w, "Grade too low", http.StatusForbidden)
 		return
 	}
 
