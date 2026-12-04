@@ -33,17 +33,23 @@ func GetAllUsers(w http.ResponseWriter, r *http.Request) {
 }
 
 func GetUserById(w http.ResponseWriter, r *http.Request) {
-	// tokenString := r.Header.Get("Authorization")
-	// username, err := utils.VerifyJWT(tokenString)
-	// if err != nil {
-	// 	http.Error(w, "Invalid token", http.StatusUnauthorized)
-	// 	return
-	// }
-	// userUsername, err := db.GetUsersByUsername(username)
-	// if err != nil {
-	// 	//return erreur
-	// }
-	// //verifier s'il a plus de 15 en grade
+	tokenString := r.Header.Get("Authorization")
+	username, err := utils.VerifyJWT(tokenString)
+	if err != nil {
+		http.Error(w, "Invalid token", http.StatusUnauthorized)
+		return
+	}
+	userUsername, err := db.GetUsersByUsername(username)
+	if err != nil {
+		fmt.Println(err.Error())
+		http.Error(w, "Server could not get user", http.StatusInternalServerError)
+	}
+	//verifier s'il a plus de 15 en grade
+	if userUsername.Grade < 15 {
+		fmt.Println(err.Error())
+		http.Error(w, "User is unauthorized !", http.StatusUnauthorized)
+		return
+	}
 
 	id, err := uuid.Parse(r.PathValue("UserId"))
 
